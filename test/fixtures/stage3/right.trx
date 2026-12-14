@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun><Results>
+    <UnitTestResult testName="LivingLarder.Tests.FoodsTests.NewFoodsAreInTheCatalog" outcome="Failed"><Output><ErrorInfo><Message>Assert.Fail() Failure: missing: Foods.Catalog</Message><StackTrace>   at LivingLarder.Tests.FoodsTests.NewFoodsAreInTheCatalog()</StackTrace></ErrorInfo></Output></UnitTestResult>
+    <UnitTestResult testName="LivingLarder.Tests.FoodsTests.FoodBuffsOffOnAnExistingWorld" outcome="Failed"><Output><ErrorInfo><Message>Xunit.Sdk.FailException : missing: WorldSettings.FoodBuffs</Message><StackTrace>   at LivingLarder.Tests.FoodsTests.FoodBuffsOffOnAnExistingWorld()</StackTrace></ErrorInfo></Output></UnitTestResult>
+</Results></TestRun>

@@ -1,0 +1,26 @@
+// Stands in for gh: "gh api [-X METHOD] [-f k=v ...] <path>" answers from the
+// JSON file named by FAKE_GH, which maps each API path (without its query
+// string) to the response. A PUT or POST is looked up as "PUT <path>", and its
+// -f fields are added to FAKE_GH's "calls" list so a test can see them.
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const args = process.argv.slice(3);
+let method = 'GET';
+const fields = {};
+let path = '';
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '-X') method = args[++i];
+  else if (args[i] === '-f') { const [k, ...v] = args[++i].split('='); fields[k] = v.join('='); }
+  else path = args[i].split('?')[0];
+}
+const answers = JSON.parse(readFileSync(process.env.FAKE_GH, 'utf8'));
+const key = method === 'GET' ? path : `${method} ${path}`;
+if (method !== 'GET') {
+  answers.calls = [...(answers.calls ?? []), { method, path, fields }];
+  writeFileSync(process.env.FAKE_GH, JSON.stringify(answers));
+}
+if (!(key in answers)) {
+  console.error(`gh: Not Found (HTTP 404) ${key}`);
+  process.exit(1);
+}
+console.log(JSON.stringify(answers[key]));

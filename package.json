@@ -1,0 +1,31 @@
+{
+  "name": "altiora",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A manager and staff for the owner's mods: board, mailbox and the small app.",
+  "bin": {
+    "altiora": "bin/altiora.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint . && tsc -p .",
+    "check": "npm run lint && npm test",
+    "app": "node app/server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^26.6.11",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "dictionary-en": "^4.0.0",
+    "nspell": "^2.1.5"
+  },
+  "license": "MIT"
+}

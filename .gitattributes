@@ -1,0 +1,6 @@
+# Everything in the repo is LF. Without this, a Windows checkout with
+# core.autocrlf shows every file as changed, and the "checkout has changed
+# files" banner would never clear.
+* text=auto eol=lf
+*.png binary
+*.ico binary

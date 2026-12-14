@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun><Results>
+    <UnitTestResult testName="LivingLarder.Tests.FoodsTests.NewFoodsAreInTheCatalog" outcome="Passed"></UnitTestResult>
+    <UnitTestResult testName="LivingLarder.Tests.FoodsTests.FoodBuffsOffOnAnExistingWorld" outcome="Passed"></UnitTestResult>
+</Results></TestRun>

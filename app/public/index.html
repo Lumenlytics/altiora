@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Altiora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header id="top">
+    <button type="button" class="pane-toggle" data-pane="left" aria-pressed="false" title="Hide the left panel">&#x25E7;</button>
+    <strong class="brand">Altiora</strong>
+    <nav id="modes" aria-label="Views">
+      <button type="button" data-mode="mail">Mail</button>
+      <button type="button" data-mode="talk">Talk</button>
+      <button type="button" data-mode="specs">Specs</button>
+      <button type="button" data-mode="rules">Rules</button>
+      <button type="button" data-mode="video">Video</button>
+      <button type="button" data-mode="library">Library</button>
+    </nav>
+    <span class="grow"></span>
+    <span id="waiting-count" class="waiting"></span>
+    <span id="team-count" class="muted"></span>
+    <time id="clock"></time>
+    <button type="button" class="pane-toggle" data-pane="right" aria-pressed="false" title="Hide the right panel">&#x25E8;</button>
+  </header>
+
+  <p id="code-banner" class="error small" hidden></p>
+  <div id="layout">
+    <section id="mailbox" aria-label="Mailbox">
+      <div class="pane-head">
+        <h2>Mailbox</h2>
+        <span class="hint">most urgent first</span>
+      </div>
+      <ul id="mail-list"></ul>
+    </section>
+
+    <section id="talkto" aria-label="Talk to">
+      <div class="pane-head"><h2>Talk to</h2></div>
+      <ul id="talk-list"></ul>
+    </section>
+
+    <main id="view" aria-live="polite"></main>
+
+    <aside id="team" aria-label="Your team">
+      <div class="pane-head"><h2>Your team</h2><span class="hint">live</span></div>
+      <div id="team-list"></div>
+      <p id="team-error" class="error small" hidden></p>
+    </aside>
+  </div>
+
+  <nav id="tabs" aria-label="Views">
+    <button type="button" data-tab="mail">Mail <span id="tab-count"></span></button>
+    <button type="button" data-tab="talk">Talk</button>
+    <button type="button" data-tab="team">Team</button>
+  </nav>
+
+  <script type="module" src="app.js"></script>
+  <script type="module" src="spell.js"></script>
+</body>
+</html>

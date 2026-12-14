@@ -1,0 +1,23 @@
+{
+  "roots": ["C:/Dev/Enshrouded", "C:/Dev/WoW"],
+  "home": "C:/Dev/_manager",
+  "library": "C:/Dev/_library",
+  "manager": "Bossbot 9000",
+  "app": { "port": 4417, "host": "127.0.0.1" },
+  "staging": "C:/Dev/Enshrouded/_staging",
+  "kilnLog": "C:/Games/Steam/steamapps/common/Enshrouded/kiln/logs/kiln.log",
+  "jobs": { "minutes": 90, "percent": 10 },
+  "models": { "spec": "sonnet", "build": "sonnet", "test": "sonnet", "routine": "sonnet" },
+  "contextCap": 150000,
+  "publisher": { "name": "Sir Beeps-a-lot", "home": "C:/Dev/_publisher" },
+  "researcher": { "name": "Johnny 5", "home": "C:/Dev/_researcher" },
+  "producer": {
+    "folder": "C:/Dev/Enshrouded/_video",
+    "ffmpeg": "ffmpeg",
+    "ffprobe": "ffprobe",
+    "whisper": "C:/Dev/Tools/whisper/whisper-cli.exe",
+    "whisperModel": "C:/Dev/Tools/whisper/ggml-base.en.bin",
+    "hyperframes": "npx hyperframes"
+  },
+  "weekly": { "day": "Sunday", "time": "09:00" }
+}

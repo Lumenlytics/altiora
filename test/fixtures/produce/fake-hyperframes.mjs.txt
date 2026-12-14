@@ -1,0 +1,11 @@
+// Stands in for `npx hyperframes render --output <file>`: checks the title made
+// it into the page, then renders four seconds of colour with the real ffmpeg.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+
+const args = process.argv.slice(2);
+const out = args[args.indexOf('--output') + 1];
+const page = readFileSync('index.html', 'utf8');
+writeFileSync(`${out}.page.html`, page);
+const run = spawnSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=0x0d1117:s=1920x1080:d=4:r=30', '-pix_fmt', 'yuv420p', out]);
+process.exit(run.status ?? 1);

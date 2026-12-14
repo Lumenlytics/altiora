@@ -1,0 +1,7 @@
+{
+  "name": "altiora-local",
+  "owner": { "name": "Lumenlytics" },
+  "plugins": [
+    { "name": "altiora", "source": "./", "description": "Board and mailbox for Altiora's project leads." }
+  ]
+}

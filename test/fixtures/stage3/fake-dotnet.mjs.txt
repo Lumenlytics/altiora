@@ -1,0 +1,40 @@
+// Stands in for dotnet. test: copies the TRX named by FAKE_TRX to where the TRX
+// logger would have written it (the LogFileName in the --logger argument);
+// FAKE_TRX=none acts like a test project that won't build. build and format
+// pass unless FAKE_BUILD or FAKE_FORMAT is "fail".
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const args = process.argv.slice(2);
+// KilnPack: writes <id>-<version>.zip under bin\Release, the way the Kiln SDK packs a mod.
+if (args[0] === 'build' && args.includes('-t:KilnPack')) {
+  mkdirSync(join('bin', 'Release'), { recursive: true });
+  writeFileSync(join('bin', 'Release', 'living-larder-1.3.0.zip'), 'zip');
+  console.log('Packed bin/Release/living-larder-1.3.0.zip');
+  process.exit(0);
+}
+if (args[0] === 'build') {
+  if (process.env.FAKE_BUILD === 'fail') {
+    console.log('FoodCatalog.cs(40,17): error CS8602: Dereference of a possibly null reference. [LivingLarder.csproj]');
+    console.log('Lines.cs(12,5): error RS0030: The symbol \'Thread.Sleep\' is banned in this project: Use Context.Tasks. [LivingLarder.csproj]');
+    console.log('    0 Warning(s)\n    2 Error(s)');
+    process.exit(1);
+  }
+  console.log('Build succeeded.\n    0 Warning(s)\n    0 Error(s)');
+  process.exit(0);
+}
+if (args[0] === 'format') {
+  if (process.env.FAKE_FORMAT === 'fail') {
+    console.log('FoodCatalog.cs(3,1): error WHITESPACE: Fix whitespace formatting.');
+    process.exit(2);
+  }
+  process.exit(0);
+}
+const results = args[args.indexOf('--results-directory') + 1];
+if (process.env.FAKE_TRX === 'none') {
+  console.log('FoodsTests.cs(12,9): error CS0246: The type or namespace name \'Foods\' could not be found');
+  process.exit(1);
+}
+const logger = args[args.indexOf('--logger') + 1];
+copyFileSync(process.env.FAKE_TRX, join(results, logger.match(/LogFileName=([^;]+)/)[1]));
+process.exit(1);

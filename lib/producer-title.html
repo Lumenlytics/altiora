@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- The Producer's default title card. {{title}} is the script's "# Heading".
+     To change the look, copy this to <_video>\library\title\index.html and edit
+     it there; images it uses go in library\title\assets\. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0d1117; }
+      #root {
+        width: 100%; height: 100%;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        font-family: "Atkinson Hyperlegible Next", sans-serif;
+      }
+      #title { color: #f0f3f6; font-size: 112px; font-weight: 800; letter-spacing: -0.02em; margin: 0; text-align: center; max-width: 1600px; }
+      #card { display: flex; flex-direction: column; align-items: center; }
+      #rule { width: 0; height: 6px; margin-top: 36px; background: #e8a33d; border-radius: 3px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1920" data-height="1080">
+      <div id="card" class="clip" data-start="0" data-duration="4" data-track-index="0">
+        <h1 id="title">{{title}}</h1>
+        <div id="rule"></div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#title", { opacity: 0, y: 40, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8, ease: "power3.out" }, 0.2);
+      tl.to("#rule", { width: 480, duration: 0.7, ease: "power2.out" }, 0.7);
+      tl.to("#root", { opacity: 0, duration: 0.5, ease: "power1.in" }, 3.5);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

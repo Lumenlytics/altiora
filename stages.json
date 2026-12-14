@@ -1,0 +1,53 @@
+{
+  "stages": {
+    "manager.routine": {
+      "about": "Bossbot 9000 day to day: Talk, Mail, the weekly review, release planning in Notion",
+      "tools": ["Read", "Glob", "Grep", "Bash", "PowerShell", "Edit", "Write", "Skill", "ToolSearch", "WebSearch", "WebFetch", "Artifact"],
+      "connectors": true,
+      "skills": ["manager", "board", "mailbox"],
+      "helpers": []
+    },
+    "publisher.routine": {
+      "about": "Sir Beeps-a-lot: handoff sheets, Nexus drafts, video cuts",
+      "tools": ["Read", "Glob", "Grep", "Bash", "PowerShell", "Edit", "Write", "Skill", "ToolSearch", "Artifact"],
+      "connectors": false,
+      "skills": ["publish", "board", "mailbox"],
+      "helpers": []
+    },
+    "researcher.routine": {
+      "about": "Johnny 5: web research, and a second opinion on any mod's build, read from its board and files",
+      "tools": ["Read", "Glob", "Grep", "Bash", "PowerShell", "Write", "Skill", "ToolSearch", "WebSearch", "WebFetch"],
+      "connectors": false,
+      "skills": ["research", "board", "mailbox"],
+      "helpers": []
+    },
+    "lead.routine": {
+      "about": "A lead between jobs: Talk, Mail, releases, handing off to Sir Beeps",
+      "tools": ["Read", "Glob", "Grep", "Bash", "PowerShell", "Edit", "Write", "Skill", "ToolSearch"],
+      "connectors": false,
+      "skills": ["board", "mailbox"],
+      "helpers": []
+    },
+    "lead.spec": {
+      "about": "The spec interview",
+      "tools": ["Read", "Glob", "Grep", "Bash", "PowerShell", "Edit", "Write", "Skill", "ToolSearch", "Agent"],
+      "connectors": false,
+      "skills": ["spec", "board", "mailbox"],
+      "helpers": ["spec-interviewer"]
+    },
+    "lead.build": {
+      "about": "The unattended build, from build start to finish",
+      "tools": ["Read", "Glob", "Grep", "Bash", "PowerShell", "Edit", "Write", "Skill", "ToolSearch", "Agent"],
+      "connectors": false,
+      "skills": ["build", "board", "mailbox"],
+      "helpers": ["builder", "fixer", "reviewer", "log-reader"]
+    },
+    "lead.test": {
+      "about": "The guided test in game",
+      "tools": ["Read", "Glob", "Grep", "Bash", "PowerShell", "Edit", "Write", "Skill", "ToolSearch", "Agent"],
+      "connectors": false,
+      "skills": ["guided-test", "board", "mailbox"],
+      "helpers": ["log-reader", "shot-checker"]
+    }
+  }
+}

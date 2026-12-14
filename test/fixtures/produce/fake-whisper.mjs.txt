@@ -1,0 +1,9 @@
+// Stands in for whisper-cli: writes <-of>.json with one timed word per segment,
+// the way -ml 1 -sow -oj does. "lifetime" is misheard on purpose.
+import { writeFileSync } from 'node:fs';
+
+const args = process.argv.slice(2);
+const out = args[args.indexOf('-of') + 1];
+const heard = ['Living', 'Larder', 'keeps', 'your', 'food', 'fresh.', 'It', 'works', 'with', 'every', 'chest.'];
+const transcription = heard.map((text, i) => ({ text: ` ${text}`, offsets: { from: i * 250, to: i * 250 + 220 } }));
+writeFileSync(`${out}.json`, JSON.stringify({ transcription }));

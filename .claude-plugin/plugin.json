@@ -1,0 +1,6 @@
+{
+  "name": "altiora",
+  "version": "0.1.0",
+  "description": "Board, mailbox, Manager and leads, the spec interview, the unattended build and the guided test, with the guard that keeps boards add-only, approved specs locked and the build record honest.",
+  "author": { "name": "Lumenlytics" }
+}

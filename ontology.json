@@ -1,0 +1,430 @@
+{
+  "about": "Altiora's objects, their states, the actions on them with a risk tier, and the rules (gates). Each stage adds what it needs when it adds its gate. Tiers: silent (reversible, local), logged (worth seeing), ask (changes something shared), owner (outward or can't be undone).",
+  "stage": 5,
+  "objects": {
+    "project": {
+      "what": "One mod, with one project lead and one board at <mod folder>\\.altiora\\board.md.",
+      "fields": [
+        "project",
+        "name",
+        "lead",
+        "repo"
+      ]
+    },
+    "thread": {
+      "what": "A unit of work: one task, one branch, its lines on the board. Not an agent.",
+      "progress": [
+        "open",
+        "building",
+        "testing",
+        "blocked",
+        "done",
+        "dropped"
+      ],
+      "acceptance": [
+        "not-asked",
+        "waiting",
+        "accepted",
+        "rejected"
+      ]
+    },
+    "board-entry": {
+      "what": "One add-only entry on a board, written only through `altiora board add` or Altiora's own commands, signed by the board's lead (The owner signs replies and comments, written by the app). A spec's approval mail carries a spec: field naming its thread.",
+      "kinds": [
+        "thread",
+        "progress",
+        "accept",
+        "note",
+        "scope",
+        "mail",
+        "reply",
+        "comment",
+        "lead",
+        "message",
+        "outcome",
+        "ended"
+      ]
+    },
+    "mail": {
+      "what": "A board entry of kind mail: something only the owner can answer. Open until a reply names it. A mail that starts something (spec, job-limit, build, test) is written only by the Altiora command that owns that field, with fixed options; the owner's button press records the option's action code. His typed words on such a mail are a comment and leave it open. A lead's reply only withdraws its own mail.",
+      "states": [
+        "waiting",
+        "answered",
+        "withdrawn"
+      ],
+      "card": [
+        "question",
+        "from",
+        "urgency",
+        "waited",
+        "proposed",
+        "why-now",
+        "proof",
+        "why-you"
+      ],
+      "urgency": [
+        "high",
+        "normal",
+        "low"
+      ]
+    },
+    "session": {
+      "what": "A Claude Code session that is the Manager (in the home folder) or one mod's project lead (in the mod folder). It sleeps when idle and is woken by a message.",
+      "states": [
+        "talking to you",
+        "working",
+        "waiting on you",
+        "idle",
+        "asleep"
+      ]
+    },
+    "notes": {
+      "what": "<folder>\\.altiora\\notes.md: what a session must keep for the next one. Sections: Open now, Decided by the owner, Parked, Next session, first thing."
+    },
+    "rules": {
+      "what": "<home>\\.altiora\\rules.json: the owner's never-list and standing answers. Only the app writes it.",
+      "standing-answer": [
+        "id",
+        "scope",
+        "question",
+        "answer",
+        "added"
+      ]
+    },
+    "spec": {
+      "what": "<mod>\\.altiora\\specs\\<thread>\\: SPEC.md (what the owner agreed, with tests in three layers: offline, automatic in game, his lettered steps), interview.md, first-run.trx, and spec.lock once he approves.",
+      "states": [
+        "interviewing",
+        "ready for approval",
+        "approved and locked"
+      ],
+      "gate": [
+        "Spec written",
+        "Offline tests exist",
+        "All of them fail, for the right reason",
+        "In-game checks and your steps written",
+        "Your approval"
+      ]
+    },
+    "build-job": {
+      "what": "<mod>\\.altiora\\build.json: one build at a time per mod. Branch build/<thread>, the PR, the four checks a zip waits on, tries per problem, and the job limit.",
+      "states": [
+        "running",
+        "limit",
+        "stuck",
+        "unverified",
+        "ready",
+        "left"
+      ],
+      "checks": [
+        "Build",
+        "Lint",
+        "Offline tests",
+        "Review"
+      ],
+      "tries": "Per problem: 2 Fixer tries, then the Builder once on Fable for the failing step only, then the owner's mailbox.",
+      "limit": "User setting in settings.json jobs: stock 90 minutes or 10% of the 5-hour window, whichever comes first."
+    },
+    "pull-request": {
+      "what": "The build's PR on GitHub, followed by the watcher every 30 s through gh. Events: checks red (once all finished), changes asked for, review comment, merge conflict, test files changed, ready to merge, merged, closed.",
+      "owner": "The lead of the mod; it merges a green, reviewed PR itself."
+    },
+    "test-session": {
+      "what": "<mod>\\.altiora\\tests\\<build>\\session.json and evidence\\: one guided test of one build. Steps from the spec's 'Your steps' or a test sheet, plus FAILs carried from the last test.",
+      "states": [
+        "running",
+        "paused for a fix",
+        "ended"
+      ],
+      "step-results": [
+        "PASS",
+        "FAIL"
+      ],
+      "evidence": "A log line, a screenshot, a phone photo or a file, kept in the session's evidence folder."
+    },
+    "outbox-draft": {
+      "what": "<mod>\\.altiora\\outbox\\<name>.md: a GitHub issue or pull request a lead drafted for someone else's repo. Fields (kind, repo, title, head, base), a blank line, then the text. `altiora outbox send` mails it; when the owner presses Approve and send, the text he saw is sealed with its sha256 in outbox\\sealed\\<mail id>.json and the Publisher posts that, once.",
+      "states": [
+        "drafted",
+        "waiting on the owner",
+        "sent",
+        "not sent",
+        "sent back",
+        "don't send"
+      ]
+    }
+  },
+  "actions": [
+    {
+      "action": "read a board",
+      "who": "anyone",
+      "tier": "silent"
+    },
+    {
+      "action": "add an entry to a board",
+      "who": "that board's lead",
+      "tier": "silent"
+    },
+    {
+      "action": "send mail to the owner",
+      "who": "that board's lead",
+      "tier": "logged"
+    },
+    {
+      "action": "answer mail (a button in the app; typed words on an action mail are a comment)",
+      "who": "owner",
+      "tier": "owner"
+    },
+    {
+      "action": "change or delete a board entry",
+      "who": "nobody",
+      "tier": "refused"
+    },
+    {
+      "action": "delete or move anything in a .altiora folder",
+      "who": "nobody",
+      "tier": "refused"
+    },
+    {
+      "action": "message the Manager or another lead",
+      "who": "a lead or the Manager",
+      "tier": "logged"
+    },
+    {
+      "action": "wake a sleeping session",
+      "who": "the watcher, a lead or the Manager",
+      "tier": "silent"
+    },
+    {
+      "action": "start a project (folder, board, notes, settings)",
+      "who": "the Manager, after the owner's yes",
+      "tier": "ask"
+    },
+    {
+      "action": "create a private repo for a new project",
+      "who": "the Manager, after the owner's yes",
+      "tier": "ask"
+    },
+    {
+      "action": "use a standing answer",
+      "who": "a lead",
+      "tier": "logged"
+    },
+    {
+      "action": "change the never-list or a standing answer",
+      "who": "owner",
+      "tier": "owner"
+    },
+    {
+      "action": "answer a question about a mod from its board without its lead",
+      "who": "nobody",
+      "tier": "refused"
+    },
+    {
+      "action": "ask the owner one interview question, with a suggested answer",
+      "who": "a lead",
+      "tier": "logged"
+    },
+    {
+      "action": "write a spec and its failing offline tests",
+      "who": "the Spec interviewer, under the lead",
+      "tier": "silent"
+    },
+    {
+      "action": "approve a spec (locks it)",
+      "who": "owner",
+      "tier": "owner"
+    },
+    {
+      "action": "change a locked spec or test",
+      "who": "nobody; a change goes to the owner as a mail",
+      "tier": "refused"
+    },
+    {
+      "action": "change a test",
+      "who": "anyone but the Builder and the Fixer, before the lock",
+      "tier": "refused"
+    },
+    {
+      "action": "start a build",
+      "who": "the lead, once the spec gate opens and the app's clock is on; `altiora build start` commits the approved spec and tests to main and cuts the branch",
+      "tier": "logged"
+    },
+    {
+      "action": "merge a green, reviewed build PR",
+      "who": "the lead, only through `altiora build merge` (refused unless build, lint, tests and review passed on the PR's current commit); a raw gh merge is refused",
+      "tier": "logged"
+    },
+    {
+      "action": "edit a test file",
+      "who": "the Spec interviewer before approval; nobody after",
+      "tier": "refused"
+    },
+    {
+      "action": "make a test zip",
+      "who": "the lead, only when all four checks pass and the PR is merged",
+      "tier": "logged"
+    },
+    {
+      "action": "give a build more time",
+      "who": "owner",
+      "tier": "owner"
+    },
+    {
+      "action": "give a test step its result",
+      "who": "the lead",
+      "tier": "logged"
+    },
+    {
+      "action": "override the proof for a test step",
+      "who": "owner",
+      "tier": "owner"
+    },
+    {
+      "action": "propose a lesson from the owner's correction",
+      "who": "a lead",
+      "tier": "ask"
+    },
+    {
+      "action": "withdraw its own mail",
+      "who": "that board's lead",
+      "tier": "logged"
+    },
+    {
+      "action": "answer mail in conversation for the owner, or record a conversation answer as a reply",
+      "who": "nobody; log it as a message from him and ask him to press the button",
+      "tier": "refused"
+    },
+    {
+      "action": "draft a GitHub issue or PR for another repo and mail it",
+      "who": "that board's lead",
+      "tier": "logged"
+    },
+    {
+      "action": "post an approved issue or PR to a repo on the allow-list",
+      "who": "the Publisher, on the owner's press of Approve and send",
+      "tier": "owner"
+    },
+    {
+      "action": "comment on, close, label or merge anything in someone else's repo",
+      "who": "nobody",
+      "tier": "refused"
+    }
+  ],
+  "rules": [
+    {
+      "id": "board-add-only",
+      "stage": 1,
+      "rule": "A board only grows. New entries go at the bottom with the next id, signed by the board's lead; nothing already written changes or goes away. A correction is a new note that names the old entry.",
+      "enforced-by": "hooks/board-guard.js"
+    },
+    {
+      "id": "notes-before-compaction",
+      "stage": 2,
+      "rule": "Before a lead or the Manager compacts, its notes file holds what it must keep. A Stop check sends a session back to update stale notes at the end of a reply.",
+      "enforced-by": "hooks/notes-gate.js"
+    },
+    {
+      "id": "rules-owner-only",
+      "stage": 2,
+      "rule": "The never-list and standing answers change only when the owner changes them, in the app. Agents read them.",
+      "enforced-by": "hooks/board-guard.js"
+    },
+    {
+      "id": "project-naming",
+      "stage": 2,
+      "rule": "A new project's name is PascalCase, letters and digits only, starting with a capital, 3 to 30 characters. The folder C:\\Dev\\<Section>\\<Name> and the private repo RyrinsRealm/<Name> use the same word, which is the display name without its spaces. It can't match, ignoring case, an existing folder in C:\\Dev\\Enshrouded or C:\\Dev\\WoW or a RyrinsRealm repo. Enshrouded mods also start with a family word from rules.json (for now Living or Kindle). Companions follow the same rule (KritoWeb, not Krito-Web). Existing names stay as they are.",
+      "enforced-by": "bin/altiora.js (project new)"
+    },
+    {
+      "id": "job-record",
+      "stage": 4,
+      "rule": "A build's record (.altiora\\build.json and the watcher's watch.json) is written only by Altiora: the altiora build commands, the watcher and the guard's refusal count. A crew that could edit it could mark its own work passed.",
+      "enforced-by": "hooks/board-guard.js (Write/Edit and shell)"
+    },
+    {
+      "id": "spec-gate",
+      "stage": 3,
+      "rule": "No build starts until the owner has approved the spec and its offline tests exist and fail for the right reason (an assertion, not a broken test). `altiora build start` checks all five, and the Builder and Fixer can't be started while no build is running.",
+      "enforced-by": "bin/altiora.js (build start), hooks/board-guard.js (Task/Agent)"
+    },
+    {
+      "id": "spec-locked",
+      "stage": 3,
+      "rule": "Once the owner approves a spec, its SPEC.md and every file in its offline test project are locked by fingerprint. Nobody edits them; a change goes back to him as a mail.",
+      "enforced-by": "hooks/board-guard.js, app/server.js (approval refused if the spec changed)"
+    },
+    {
+      "id": "tests-not-builders",
+      "stage": 3,
+      "rule": "The tests are written by the Spec interviewer. The Builder and the Fixer never change a test, before or after the lock.",
+      "enforced-by": "hooks/board-guard.js"
+    },
+    {
+      "id": "pass-needs-evidence",
+      "stage": 5,
+      "rule": "A test step passes only with evidence: a log line, a screenshot, a photo or a file. The owner can override the proof for a step with a logged click; the session moves on, but the build can't be released until that step has real evidence. A critical FAIL stops the test for a fix; any other FAIL is recorded and the step goes on the next test sheet.",
+      "enforced-by": "lib/guided.js (record, releaseProblems), app/server.js (override)"
+    },
+    {
+      "id": "checks-run-not-reported",
+      "stage": 4,
+      "rule": "The build and lint checks are recorded by Altiora running dotnet build -warnaserror and dotnet format --verify-no-changes in the mod folder, the same way the offline tests are. A lead can't record them as passed by saying so; only the review is recorded from the Reviewer's answer.",
+      "enforced-by": "bin/altiora.js (build check)"
+    },
+    {
+      "id": "lessons-check-first",
+      "stage": 4,
+      "rule": "A correction from the owner becomes a check first: an analyzer rule or banned call, an offline test, a guard pattern or an altiora refusal, sent with proof that it catches the old mistake. A written lesson is sent only with the reason no check fits, and nothing changes until he keeps it. The owner 2026-12-07, replacing the 2026-12-04 written-lessons rule.",
+      "enforced-by": "bin/altiora.js (lesson)"
+    },
+    {
+      "id": "merge-gate",
+      "stage": 4,
+      "rule": "A build PR is merged only by `altiora build merge`, which refuses unless build, lint, the offline tests and the review all passed on the PR's current head commit with nothing uncommitted. The guard refuses `gh pr merge` and `gh api .../merge` from a session in a mod folder.",
+      "enforced-by": "bin/altiora.js, hooks/board-guard.js"
+    },
+    {
+      "id": "spec-on-main",
+      "stage": 4,
+      "rule": "`altiora build start` commits the approved spec and its offline tests to main (and pushes main when the repo has an origin) before it cuts build/<thread>, so a build PR never carries test files. It refuses when main has other changes, or when the Altiora app (the clock) isn't running.",
+      "enforced-by": "bin/altiora.js"
+    },
+    {
+      "id": "finish-on-main",
+      "stage": 4,
+      "rule": "`altiora build finish` makes the zip itself: on main, at the merge commit, with nothing uncommitted, after build, lint and the offline tests pass again there. A lead never hands it a zip.",
+      "enforced-by": "bin/altiora.js"
+    },
+    {
+      "id": "publish-press",
+      "stage": 6,
+      "rule": "Nothing goes to someone else's repo without the owner's press. A lead drafts an issue or PR in .altiora\\outbox and mails it with `altiora outbox send`; the Publisher posts it with one `gh issue create` or `gh pr create`, under his gh login, only to a repo on the allow-list (rules.json \"publish\", first entry github.com/frostdev-ops/kiln), and only the text sealed by hash when he pressed. It never comments, closes, labels or merges. The guard refuses a session's own gh writes to an allow-listed repo. Nexus Mods goes the same way (The owner's pick 2026-12-10), and only from the Publisher (Sir Beeps-a-lot, 2026-12-11), whose own board carries the mail: a nexus-file draft is uploaded by the Publisher through the official API as a new version of an existing file, its zip bound by hash to what he approved; nexus-page and nexus-news have no API, so on his press the approved text goes on his clipboard with the page open for him to paste. The guard refuses a session's own calls to api.nexusmods.com and any read of the Nexus key. Every post is refused unless the board holds his Approve and send reply carrying the sealed hash.",
+      "enforced-by": "lib/publish.js, app/server.js (answerSend), bin/altiora.js (outbox send), hooks/board-guard.js, lib/nexus.js"
+    },
+    {
+      "id": "shots-by-helper",
+      "stage": 5,
+      "rule": "During a guided test a lead never opens the owner's pictures itself; each one would stay in its context for the rest of the session. The app sends every picture to the shot-checker (Haiku) itself, keeps its line (MATCHES, DOESN'T MATCH or CAN'T TELL) beside the picture and its SHA-256 in RESULTS.md, and wakes the lead once per burst with those lines. Only screenshots of the game count: Win+PrtScn shots taken while another program had the screen are left out. The guard refuses a Read of an image in a mod folder while its test runs, from anyone but the shot-checker.",
+      "enforced-by": "hooks/board-guard.js, app/server.js, bin/altiora.js (test seen)"
+    },
+    {
+      "id": "library",
+      "stage": 2,
+      "rule": "The library (C:\\Dev\\_library) is shared by every Altiora session. context\\ is the owner's: bots only read it, _all\\ for every bot and context\\<Mod>\\ for that mod's lead and its helpers; the Manager, the Publisher and the Researcher read every mod's. made\\<Mod, Manager, Publisher or Researcher>\\ holds the documents bots write: a session adds new files only to its own folder and never changes or deletes one; helpers only read. The owner adds context from the app's Library tab or by hand. The guard refuses the rest; a shell command that touches the library, in any spelling of its path or after a cd into it, may only use plain read commands. The library is a local git repo: the app snapshots it after each of his adds and every hour, and a change to context, or to a file already in made, comes to him as a mail with an Undo button.",
+      "enforced-by": "hooks/board-guard.js, lib/library.js, bin/altiora.js (setup), app/server.js (hourly check, Undo)"
+    },
+    {
+      "id": "app-press",
+      "stage": 1,
+      "rule": "The app's buttons are the owner's. A session never calls the app's own address (localhost or 127.0.0.1 on its port): that would let it answer a mail, approve a spec, start a cut or change the library in his name. The guard refuses any shell command that names it.",
+      "enforced-by": "hooks/board-guard.js"
+    },
+    {
+      "id": "look-only",
+      "stage": 2,
+      "rule": "The Researcher (Johnny 5) reads every mod's board, notes, spec, build record and test results, and the whole library, so he can give the owner a second opinion on a build. He writes only in his own folder and his made folder in the library. His shell commands only read; of the altiora CLI he runs only board (from his own folder), waiting, mail, check, notes, wake, team, doctor and need. Builds, tests, specs, Kiln, the game chat and posting are not his.",
+      "enforced-by": "hooks/board-guard.js, stages.json (researcher.routine)"
+    }
+  ]
+}

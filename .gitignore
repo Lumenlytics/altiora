@@ -1,0 +1,9 @@
+node_modules/
+*.log
+.env*
+# This PC's own settings (the path to claude.exe and so on), laid over settings.json.
+settings.local.json
+# The owner's own note of which bot is which (not part of the app).
+Bot names
+# Words the owner added to the spell checker.
+words.local.txt

@@ -1,0 +1,24 @@
+// Stands in for gh for the Publisher. "api user --jq .login" prints FAKE_GH_LOGIN.
+// "issue create" and "pr create" append their arguments and the body file's
+// text to FAKE_GH_LOG (one JSON line each) and print a link, or fail when
+// FAKE_GH_FAIL is set. Anything else is an error, so a stray call shows up.
+import { readFileSync, appendFileSync } from 'node:fs';
+
+const args = process.argv.slice(2);
+if (args[0] === 'api' && args[1] === 'user') {
+  console.log(process.env.FAKE_GH_LOGIN ?? 'Lumenlytics');
+  process.exit(0);
+}
+if (['issue', 'pr'].includes(args[0]) && args[1] === 'create') {
+  if (process.env.FAKE_GH_FAIL) {
+    console.error(`GraphQL: ${process.env.FAKE_GH_FAIL}`);
+    process.exit(1);
+  }
+  const body = readFileSync(args[args.indexOf('--body-file') + 1], 'utf8');
+  appendFileSync(process.env.FAKE_GH_LOG, JSON.stringify({ args, body }) + '\n');
+  const repo = args[args.indexOf('--repo') + 1];
+  console.log(`https://github.com/${repo}/${args[0] === 'pr' ? 'pull' : 'issues'}/7`);
+  process.exit(0);
+}
+console.error(`fake gh: unexpected call: ${args.join(' ')}`);
+process.exit(1);

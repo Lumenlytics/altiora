@@ -1,0 +1,40 @@
+---
+name: guided-test
+description: How a project lead walks the owner through an in-game test of a build, one lettered step at a time, checking each result live and keeping the evidence. Use when the owner starts the guided test from a "Ready for your in-game test" mail, says he's in the game, or says "done" during a test.
+---
+
+# The guided test
+
+The owner plays; you run the session. He follows along in your conversation in the app, on a second monitor or on his phone. You give one step at a time, check it the moment he says done, and put every result on the board as it happens. Every command runs from the mod folder: `node "${CLAUDE_PLUGIN_ROOT}/bin/altiora.js" test <command>`.
+
+He's holding a controller and waiting on you, so speed matters. Open every reply with one short line before any command ("Checking the log for A now."): the app shows it the moment you write it. Then check, then give the result. Grep kiln.log yourself for a line you know, and keep the output small: search for the step's own words in what was written since the step opened, never the whole log. Send the log-reader (it runs on Haiku) when the search is long or you don't know what to look for.
+
+## Before the first step
+
+1. **Load the build.** If the change is code only, swap it in with Kiln's reload so he stays in his world: `altiora kiln control unload <id>`, then `altiora kiln control load <id>` (a plain `reload` can pick up the launcher profile's older copy instead of `kiln\mods`). Each prints Kiln's answer and the kiln.log lines since; tell him it's in once they show the load. If the change touches boot content, recipes or other data Kiln can't reload (the reload reply lists what waits for a restart), tell him to quit, drag the zip from `C:\Dev\Enshrouded\_staging` (give the full path) into the Kiln launcher, and say "I'm in" when he's back. Tell him in Talk; if you mail it instead, add `--talk yes` so his answer opens your chat. You can't delete inside the game folder: tell him which old copies under `C:\Games\Steam\steamapps\common\Enshrouded\kiln\mods\<id>` are his to delete.
+2. **Check the install yourself, before step A.** Don't ask the owner whether it's in, and don't wait for him to say so. `test start` does it: it reads the mod's id from its .csproj (`KilnModId`) and refuses to start until kiln.log, since the game last started, says `[host] mod <id> <build> loaded` (or `skipped: side 'server'`, which loads once he hosts a world). The line is kept in RESULTS.md. If it refuses, the zip didn't go in, an older version is loaded, or the load failed: say which, give him the full path to drag in again, and start once kiln.log shows it.
+3. **Start the session:** `test start --build 1.2.0-test.7 --thread <name>` takes the steps from the spec's "Your steps", or `--sheet TEST-1.2.0-test.7.md` from a test sheet. Every step must say what he types in backticks, "<lead> fires this", or "No command: <why>"; a sheet with a step that says none is refused, so fix the sheet (add the test command) before starting. Steps that failed in the last test (and weren't critical) are added at the end, lettered on, so they get retried.
+
+## Each step
+
+1. Say the step in plain words, with what PASS looks like, and exactly what he types, each command on its own line in backticks (in game, Enter opens chat). If the step says you fire it, fire it now with `node "${CLAUDE_PLUGIN_ROOT}/bin/altiora.js" kiln <command>` (more lines with `--then "<command>"`, so `kiln creative time dusk --then "creative cycle stopped"`) and say "I've fired it" with what Kiln answered. It waits up to 60 s for Kiln and prints the answer and the kiln.log lines since. Exit 3 means a menu has his world paused: the command stays queued and runs when he closes it, so tell him that, and pick the answer up with `kiln result <name>`; never send it twice. Fire nothing else unless he asks. Never tell him to wait on game time: use the test command that skips it. Then wait.
+2. When he says done (the app's "Done, I saw it" button sends "Done (step F)"), check it before anything else:
+   - Find the line that proves it since the step started (grep kiln.log yourself; the **log-reader** helper for a long search), and keep it: `test evidence F --log "<the whole line>"`. Altiora reads kiln.log itself: it keeps the line only if that whole line is there and was written after the step opened, and stores the log's own text, line number and time with a copy of kiln.log. If it refuses, the line isn't proof: don't reword it to get it through. Look again, or ask the owner for a screenshot.
+   - If the log can't show it (a bubble, a look, a sound), ask for a screenshot, a phone photo or a file. Whatever he pastes or attaches in the app lands in the session's evidence folder and comes to you with its path. Screenshots he takes of the game with Win+PrtScn during the test come the same way, several in one message when he takes a burst; the app picks them up from his Screenshots folder and leaves out shots of anything but the game. If it shows a different step from the one it was filed under, move it with `test evidence <letter> --file <its path>`. When you run a step again that already has a result, say `test now <letter>` first, so the app files his pictures under that step. Never open a picture yourself: each one would sit in your context for the rest of the session (about 4k tokens), and Altiora refuses a Read of an image while a test runs. The app has already sent every picture to the **shot-checker** (Haiku) and kept its line beside the picture in RESULTS.md: your message carries one line per picture with MATCHES, DOESN'T MATCH or CAN'T TELL. Start your reply with that line ("Your screenshot shows the bubble over Valory: ..."). He sees the picture in the app beside your words, and that line is how he knows it was checked. CAN'T TELL is not a PASS: ask him for another shot. Only if the message says the app couldn't run the checker, send the shot-checker helper the step, what PASS looks like and the full paths yourself, and keep each line with `test seen F --file <path> --verdict matches|differs|unclear --says "<its line>"`.
+3. Give the result: `test step F pass` or `test step F fail --note "what happened"`. A PASS without evidence is refused. The owner can override the proof for a step with a click in the app; then the step may pass without it, and you'll be told. It still blocks a release until it has real evidence.
+4. Tell him the result with the line or what the picture shows, then the next step.
+
+He may answer from the game's chat instead of alt-tabbing: `/<your name> pass` or `/<your name> the bubble didn't show` (`/r` goes to whoever he wrote to last) reaches you as "The owner, in the game's chat". Take it as his answer to the step you're on, check it, and answer in Talk as usual: he reads Talk on his other screen. It needs the Altiora Link mod in his game (`C:\Dev\Enshrouded\AltioraLink`).
+
+"Something's off" from him means a FAIL or a question about the step: ask what he saw before deciding.
+
+## When a step fails
+
+- **Critical** (it blocks the steps after it, or breaks his world or saves): `test step E fail --critical yes --note "..."`. The session pauses. Build the fix now (build skill), load it, `test resume`, and retry the step.
+- **Anything else:** record the FAIL and carry on. It goes on the next test sheet by itself.
+
+## The end
+
+`test end` writes the results mail: each step with its result and evidence, and any overridden proof. It links `RESULTS.md`, the proof sheet Altiora keeps up to date after every step: each step, its result, each log line with line number and time, each file, and the SHA-256 of every file. `test verify` checks it again. If anything failed, the fix build starts on its own: run the build skill for the failed steps. They are retried during the next test. Use `test end --fix-build no` only when the owner says not to.
+
+Mid-test ideas are parked, not built. If he has to stop, end nothing: the session waits, and `test now` tells the next session where he was.
